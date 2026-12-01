@@ -9,8 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 public class Puzzle {
 
@@ -73,13 +71,6 @@ record Machine(Lights desired, Button[] buttons, int[] joltages, Map<Integer, Li
                     }
                     return i >> 1;
                 }).toArray();
-    }
-
-    @Override
-    public String toString() {
-        return "[" + desired + "] "
-                + Arrays.stream(buttons).map(String::valueOf).collect(Collectors.joining(" "))
-                + " {" + Arrays.stream(joltages).mapToObj(String::valueOf).collect(Collectors.joining(",")) + "}";
     }
 
     int fewestPresses() {
@@ -162,11 +153,6 @@ record Lights(int bitmap, int size) {
     static Lights parse(String symbols) {
         return new Lights(Integer.parseInt(symbols.replace('.', '0').replace('#', '1'), 2), symbols.length());
     }
-
-    @Override
-    public String toString() {
-        return String.format("%" + size + "s", Integer.toBinaryString(bitmap)).replace(' ', '.').replace('0', '.').replace('1', '#');
-    }
 }
 
 record Button(int bitmap, int size) {
@@ -180,10 +166,5 @@ record Button(int bitmap, int size) {
 
     boolean isSet(int i) {
         return (bitmap & (1 << (size - 1 - i))) != 0;
-    }
-
-    @Override
-    public String toString() {
-        return "(" + IntStream.range(0, Integer.SIZE).filter(this::isSet).mapToObj(String::valueOf).collect(Collectors.joining(",")) + ")";
     }
 }
