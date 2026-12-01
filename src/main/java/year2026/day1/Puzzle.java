@@ -17,18 +17,20 @@ public class Puzzle {
     }
 
     private void solve() {
-        System.out.println(part1());
+        System.out.println(product(false));
+        System.out.println(product(true));
     }
 
-    private long part1() {
+    private long product(boolean smallestFirst) {
         Map<Integer, Integer> map = new HashMap<>();
         for (var i : input) {
             map.compute(i, (k, v) -> v == null ? 1 : v + 1);
         }
-        var sorted = map.entrySet().stream().sorted(Map.Entry.comparingByValue()).map(Map.Entry::getKey).toList();
+        Comparator<Map.Entry<Integer, Integer>> comparator = Map.Entry.comparingByValue();
+        var sorted = map.entrySet().stream().sorted(smallestFirst ? comparator : comparator.reversed()).map(Map.Entry::getKey).toList();
         long product = 1;
-        for (var i = 1; i <= 3; i++) {
-            product *= sorted.get(sorted.size() - i);
+        for (var i = 0; i < 3; i++) {
+            product *= sorted.get(i);
         }
         return product;
     }
