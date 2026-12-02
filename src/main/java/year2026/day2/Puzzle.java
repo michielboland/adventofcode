@@ -2,9 +2,8 @@ package year2026.day2;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.IntStream;
 
 public class Puzzle {
 
@@ -21,14 +20,36 @@ public class Puzzle {
 
     private void solve() {
         System.out.println(part1());
+        System.out.println(part2());
     }
 
     private int part1() {
-        WayPoint current = WayPoint.R;
+        var current = WayPoint.R;
         var distance = 0;
-        for (WayPoint next : program) {
+        for (var next : program) {
             distance += current.distance(next);
             current = next;
+        }
+        return distance;
+    }
+
+    private int part2() {
+        Map<WayPoint, Integer> map = new HashMap<>();
+        for (var wayPoint : program) {
+            map.compute(wayPoint, (k, v) -> v == null ? 1 : v + 1);
+        }
+        var current = WayPoint.R;
+        var distance = 0;
+        for (var i = 0; i < program.size(); i++) {
+            for (var next : current.best()) {
+                var n = map.get(next);
+                if (n != null && n > 0) {
+                    map.put(next, n - 1);
+                    distance += current.distance(next);
+                    current = next;
+                    break;
+                }
+            }
         }
         return distance;
     }
@@ -38,12 +59,20 @@ enum WayPoint {
     R, O, Y, G, B, V;
 
     static WayPoint parse(String s) {
-        for (WayPoint value : values()) {
+        for (var value : values()) {
             if (s.equalsIgnoreCase(value.toString())) {
                 return value;
             }
         }
         return null;
+    }
+
+    int sanitze(int i) {
+        return i < 0 ? i + 6 : i;
+    }
+
+    List<WayPoint> best() {
+        return IntStream.range(0, 6).map(i -> sanitze(ordinal() - i)).mapToObj(i -> values()[i]).toList();
     }
 
     int distance(WayPoint next) {
